@@ -1,0 +1,75 @@
+# =============================================================================
+# UK Wind Farm Digital Twin — Default Configuration
+# =============================================================================
+
+# --- Data ---
+data:
+  mode: "demo"  # "demo" for synthetic data, "api" for live ESO/UKPN data
+  eso_api_token_env: "ESO_API_TOKEN"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+# --- Wind Farm Layout (Dogger Bank inspired) ---
+farm:
+  name: "dogger_bank_demo"
+  num_turbines: 9           # 3×3 grid for demo (full: 277)
+  turbine_spacing_D: 7.0    # Spacing in rotor diameters
+  rotor_diameter: 220.0     # GE Haliade-X 13MW (metres)
+  rated_power_mw: 13.0
+  hub_height: 135.0         # metres
+
+# --- Navier-Stokes / PINN ---
+pinn:
+  reynolds_number: 100      # Low Re for demo (increase for turbulent regime)
+  domain:
+    x_min: 0.0
+    x_max: 20.0             # Normalised by rotor diameter
+    y_min: 0.0
+    y_max: 10.0
+  inlet_velocity: 1.0       # Normalised
+  network:
+    hidden_layers: 5
+    neurons_per_layer: 64
+    activation: "tanh"
+  training:
+    adam_lr: 1.0e-3
+    adam_iterations: 10000
+    lbfgs_iterations: 5000
+    num_domain_points: 2000
+    num_boundary_points: 200
+    num_test_points: 500
+    weight_data: 1.0
+    weight_physics: 1.0
+  checkpoint_dir: "data/models/pinn"
+
+# --- MARL ---
+marl:
+  algorithm: "maddpg"
+  max_yaw_angle_deg: 30.0
+  reward:
+    power_weight: 1.0
+    fatigue_weight: 0.01
+  actor:
+    hidden_sizes: [64, 64]
+    lr: 1.0e-4
+  critic:
+    hidden_sizes: [128, 128]
+    lr: 1.0e-3
+  training:
+    episodes: 500
+    max_steps_per_episode: 50
+    batch_size: 64
+    buffer_size: 100000
+    gamma: 0.95
+    tau: 0.01            # Soft target update
+    noise_sigma: 0.2     # OU noise std
+  checkpoint_dir: "data/models/marl"
+
+# --- Validation ---
+validation:
+  pinn:
+    l2_error_threshold: 0.05     # Max acceptable L2 relative error
+    residual_threshold: 0.01     # Max acceptable PDE residual
+    num_eval_points: 10000
+  marl:
+    min_power_improvement_pct: 2.0  # Expect ≥2% over greedy baseline

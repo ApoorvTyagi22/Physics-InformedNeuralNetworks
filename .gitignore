@@ -1,0 +1,48 @@
+# Byte-compiled / optimised
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# pytest
+.pytest_cache/
+
+# Model checkpoints (large binary files)
+*.pt
+*.pth
+*.onnx
+
+# Data artifacts
+data/raw/
+data/processed/
+data/results/
+data/models/
+
+# Logs
+*.log
+
+# Agent / tool artifacts
+.agents/
